@@ -5,6 +5,8 @@ paths:
   - "**/composables/**/*.ts"
   - "**/*.vue"
   - "src/core/lib/query-keys.ts"
+  - "src/core/**/*.keys.ts"
+  - "src/domains/**/*.keys.ts"
 ---
 
 # Data fetching (TanStack Query)
@@ -13,8 +15,12 @@ paths:
 - Build URLs only with `apiRoute('name')` from `@/core/lib/api/endpoints`. Add new route names to the `routes` object in that file first. No hardcoded `/api/...` strings.
 - API calls are small `async` functions that return typed payloads: `domains/<domain>/api/index.ts` for a domain, `core/auth/services/` for auth. `queryFn` and mapping belong there or in composables, not in components.
 - Server state uses TanStack Vue Query: `useQuery`, `useMutation`, `useInfiniteQuery`.
-- Query keys come from the `QUERY_KEYS` registry in `@/core/lib/query-keys`, for example `QUERY_KEYS.starter.profile()`. Add new keys there before using them. Never inline arrays like `queryKey: ['users', id]`.
-- After a mutation, invalidate through `useQueryClient()` using the registry, for example `invalidateQueries({ queryKey: QUERY_KEYS.users.all() })`. Do not mirror server data in Pinia.
+- Query keys use `@lukemorales/query-key-factory`. Each domain owns its keys in `src/domains/<domain>/<domain>.keys.ts`, and core owns its keys next to the feature (`src/core/auth/auth.keys.ts`); each is `export const usersKeys = createQueryKeys('users', {...})`. Core must not import domains, so `src/core/lib/query-keys.ts` merges only core keys (`queryKeys = mergeQueryKeys(authKeys)`) and a domain uses its own keys object directly (`usersKeys.list.queryKey`) and `queryKeys` for core keys. Never inline arrays like `queryKey: ['users', id]`.
+  - Static key: `list: null` -> `usersKeys.list.queryKey`.
+  - Key with params: `details: (id: string) => [id]` -> `usersKeys.details(id).queryKey`. Params go in the array, objects are fine (`list: (filters) => [{ filters }]`).
+  - Whole-module scope for invalidation: `usersKeys._def`.
+  - Keep keys only; `queryFn` stays in services/composables (do not use the factory's `queryFn` option).
+- After a mutation, invalidate through `useQueryClient()` using the registry, for example `invalidateQueries({ queryKey: usersKeys._def })` (everything in the module) or `usersKeys.list.queryKey` (one query and its sub-keys). Do not mirror server data in Pinia.
 - The query client in `src/core/lib/query-client.ts` hashes the active locale into every query. Do not add locale to individual keys.
 - Lists and tables:
   - `useDataTable` for offset pagination.

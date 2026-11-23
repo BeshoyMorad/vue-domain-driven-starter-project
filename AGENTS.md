@@ -27,7 +27,7 @@ Before creating any component, composable, or util, search for an existing one (
 
 ## Where things live (don't search for these, use them)
 
-- Query keys: `src/core/lib/query-keys.ts` · Endpoints: `src/core/lib/api/endpoints.ts` (`apiRoute()`) · API client: `src/core/lib/api/client.ts` · Table fetch: `src/core/lib/api/table.ts`
+- Query keys: per-domain `src/domains/<domain>/<domain>.keys.ts` (`createQueryKeys`), core keys merged in `src/core/lib/query-keys.ts` (`queryKeys`) · Endpoints: `src/core/lib/api/endpoints.ts` (`apiRoute()`) · API client: `src/core/lib/api/client.ts` · Table fetch: `src/core/lib/api/table.ts`
 - Test IDs: `src/core/lib/test-ids.ts` · Env: `src/core/config/env.ts` · Query client: `src/core/lib/query-client.ts`
 - Auth (login, guards, stores, permissions): `src/core/auth/` · Router, paths, guards: `src/app/router/`
 - Validation: `src/shared/lib/yup/` · Errors: `src/shared/utils/apiError.ts` · Toasts: `src/shared/utils/toast.ts`
@@ -39,7 +39,7 @@ Before creating any component, composable, or util, search for an existing one (
 
 - **RTL-first.** Logical Tailwind classes only (`ms-* me-* ps-* pe-* start-* end-* text-start text-end`). Never `ml- mr- pl- pr- left- right- text-left text-right`.
 - **No hard-coded UI strings.** Every label goes in `en` and `ar` JSON, used through `t()`.
-- **Registries, not literals.** Query keys from `QUERY_KEYS`, URLs from `apiRoute()`, test ids from `TEST_IDS` (`data-test-id`), colors from the token file, route names from `paths`.
+- **Registries, not literals.** Query keys from `queryKeys` (core) or the domain's `<domain>Keys`, URLs from `apiRoute()`, test ids from `TEST_IDS` (`data-test-id`), colors from the token file, route names from `paths`.
 - **Server state in Vue Query, client state in Pinia.** Never copy API data into a store. No manual `try/catch` toasts.
 - **Strict TypeScript.** No `any`, `interface` over `type`, `import type`, `@/` alias instead of `../`. Files under 300 lines.
 
@@ -48,7 +48,7 @@ Before creating any component, composable, or util, search for an existing one (
 Detailed rules live in `.claude/rules/`. Claude Code and Cursor (through the stubs in `.cursor/rules/`) load them by path automatically. Every other tool: before you edit files matching a glob below, read that rule file.
 
 - `.claude/rules/boundaries.md`: `src/app/**`, `src/domains/**`, `src/core/**`, `src/shared/**`
-- `.claude/rules/data-fetching.md`: `**/api/**/*.ts`, `**/services/**/*.ts`, `**/composables/**/*.ts`, `**/*.vue`, `src/core/lib/query-keys.ts`
+- `.claude/rules/data-fetching.md`: `**/api/**/*.ts`, `**/services/**/*.ts`, `**/composables/**/*.ts`, `**/*.vue`, `src/core/lib/query-keys.ts`, `src/core/**/*.keys.ts`, `src/domains/**/*.keys.ts`
 - `.claude/rules/forms-and-validation.md`: `**/schemas/**/*.ts`, `**/*.vue`, `src/shared/ui/form/**`
 - `.claude/rules/graphify.md`: always relevant
 - `.claude/rules/i18n.md`: `src/shared/locales/**`, `**/*.vue`

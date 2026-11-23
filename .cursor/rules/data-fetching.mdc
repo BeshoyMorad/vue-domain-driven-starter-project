@@ -1,6 +1,6 @@
 ---
 description: Data fetching (TanStack Query). Mirrors .claude/rules/data-fetching.md
-globs: **/api/**/*.ts, **/services/**/*.ts, **/composables/**/*.ts, **/*.vue, src/core/lib/query-keys.ts
+globs: **/api/**/*.ts, **/services/**/*.ts, **/composables/**/*.ts, **/*.vue, src/core/lib/query-keys.ts, src/core/**/*.keys.ts, src/domains/**/*.keys.ts
 alwaysApply: false
 ---
 
